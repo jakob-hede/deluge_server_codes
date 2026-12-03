@@ -18,7 +18,8 @@ class JellyfinCommunicator:
 
     def _request(self, method: str, path: str, params: dict | None = None, json: dict | None = None) -> requests.Response:
         url = f"{self.server_url}{path}"
-        headers = {"X-Emby-Token": self.api_key}
+        # Jellyfin 12 refuses the legacy token headers, X-Emby-Token among them; Authorization's MediaBrowser form is the one it answers
+        headers = {"Authorization": f'MediaBrowser Token="{self.api_key}"'}
         response = requests.request(method, url, headers=headers, params=params, json=json, timeout=30)
         response.raise_for_status()
         return response
